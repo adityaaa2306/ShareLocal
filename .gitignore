@@ -1,0 +1,6 @@
+/sharelocal
+/sharelocal-relay
+.env
+*.pem
+*.key
+.DS_Store

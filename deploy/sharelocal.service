@@ -1,0 +1,18 @@
+[Unit]
+Description=ShareLocal relay
+After=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/sharelocal-relay
+EnvironmentFile=/etc/sharelocal.env
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

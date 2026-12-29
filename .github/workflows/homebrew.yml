@@ -1,0 +1,20 @@
+name: Homebrew
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Formula/**'
+      - '.github/workflows/homebrew.yml'
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: brew tap adityaaa2306/sharelocal "$GITHUB_WORKSPACE"
+      - run: brew install --build-from-source adityaaa2306/sharelocal/sharelocal
+      - run: brew test adityaaa2306/sharelocal/sharelocal
