@@ -27,19 +27,24 @@ func main() {
 		os.Exit(2)
 	}
 	relay := os.Getenv("SHARELOCAL_RELAY")
-	if relay == "" {
-		relay = "relay.sharelocal.dev"
-	}
-	if !strings.Contains(relay, ":") {
+	if relay != "" && !strings.Contains(relay, ":") {
 		relay = net.JoinHostPort(relay, "443")
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	client := tunnel.Client{Relay: relay, Token: os.Getenv("SHARELOCAL_TOKEN")}
-	err = client.Share(ctx, port, func(link string) {
+	ready := func(link string) {
 		fmt.Println(link)
 		fmt.Fprintf(os.Stderr, "Public access to http://localhost:%d • Press Ctrl+C to disconnect\n", port)
-	})
+	}
+	switch {
+	case relay != "":
+		err = client.Share(ctx, port, ready)
+	case client.Token != "":
+		err = fmt.Errorf("set SHARELOCAL_RELAY when using SHARELOCAL_TOKEN")
+	default:
+		err = preview(ctx, port, ready)
+	}
 	if ctx.Err() == nil && err != nil {
 		fmt.Fprintln(os.Stderr, "sharelocal:", err)
 		os.Exit(1)
