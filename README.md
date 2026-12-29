@@ -94,3 +94,11 @@ Use relative paths and same-origin WebSockets. A hardcoded localhost URL points 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for local builds, tests and pull requests. The Go code uses only the standard library.
 
 ShareLocal is available under the [MIT License](LICENSE). The bundled Inter font retains its [SIL Open Font License](public/fonts/LICENSE.txt).
+
+## Usage counts
+
+The website records page loads, command copies, demo interactions and outbound GitHub clicks. It keeps the last visit date locally to estimate new and daily browsers. Do Not Track and Global Privacy Control disable these events.
+
+Starting with v0.4.1, the tap reports Homebrew post-install runs (including upgrades). The CLI reports starts, issued links and review links. Local markers under the user configuration directory count first starts, first links and daily active profiles. Self-hosted relay sessions and CI skip CLI reporting. To disable counts before installation or use, export `SHARELOCAL_NO_ANALYTICS=1`. Nonempty `DO_NOT_TRACK` or `HOMEBREW_NO_ANALYTICS` also disables CLI counts.
+
+Only fixed event names are sent to ShareLocal's Vercel endpoint. Vercel receives normal connection metadata such as IP address. The private counter store records dated events without IPs, user IDs, ports, preview URLs, comments, secrets or application traffic. Reports are best effort, unauthenticated and cannot establish exact people or individual conversion paths.

@@ -1,3 +1,5 @@
+This update adds aggregate usage counts. Export `SHARELOCAL_NO_ANALYTICS=1` before installation or use to disable them. See the README for details.
+
 Share a local HTTP app over HTTPS. Run `sharelocal` to detect a single running dev server or `sharelocal 3000` to select one. Share the link or scan the terminal QR code. Ctrl+C disconnects the tunnel.
 
 ### Review and collaborate

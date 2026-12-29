@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>ShareLocal · Analytics</title>
+<link rel="stylesheet" href="/analytics.css">
+<main>
+<header>ShareLocal &nbsp; / &nbsp; Private analytics</header>
+<h1>Usage overview</h1>
+<form><input type="password" aria-label="Dashboard key" placeholder="Dashboard key" autocomplete="current-password" required><button>Load data</button></form>
+<p role="status"></p>
+<section hidden>
+<nav><select aria-label="Period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="0">All recorded days</option></select><button id="csv">Export CSV</button></nav>
+<div id="cards"></div>
+<h2>Daily activity · UTC</h2>
+<div class="scroll"><table></table></div>
+<p>New browsers and CLI profiles are counted once per local storage area. Clearing storage can count someone again. Active profiles created at least one link that day. Daily counts cannot be summed into unique people.</p>
+<p>Homebrew reports post-install runs, including upgrades and reinstalls. First launches and links cover all CLI channels. Counts are independent, approximate and may miss opt-outs or include automated traffic.</p>
+<h2>GitHub releases · all time</h2>
+<div id="assets"></div>
+<p>Archive and VSIX downloads include repeat downloads and automation. Homebrew builds from source separately.</p>
+</section></main>
+<script src="/analytics.js"></script></html>

@@ -6,6 +6,7 @@ for (const button of document.querySelectorAll("[data-copy]")) {
     const commands = document.getElementById(button.dataset.copy);
     try {
       await navigator.clipboard.writeText(commands.textContent);
+      count("copy-"+button.dataset.copy);
       toast.textContent = button.dataset.copy === 'install' ? 'Installation commands copied' : 'Command copied';
     } catch {
       window.getSelection().selectAllChildren(commands);
@@ -110,3 +111,23 @@ const observer = new IntersectionObserver(entries => {
   runExample();
 }, {threshold:0.25});
 observer.observe(example);
+function count(event) {
+  if (location.hostname !== 'sharelocal-xi.vercel.app' || navigator.doNotTrack === '1' ||
+      navigator.globalPrivacyControl || navigator.webdriver) return;
+  return fetch('/api/metrics?event='+event, {method:'POST',keepalive:true,credentials:'omit'})
+    .then(response => response.ok).catch(() => false);
+}
+async function visit() {
+  if (!await count('view')) return;
+  try {
+    const day = new Date().toISOString().slice(0,10);
+    const previous = localStorage.getItem('sl-visit-day');
+    if (!previous && !await count('new')) return;
+    if (previous !== day && await count('daily')) localStorage.setItem('sl-visit-day',day);
+  } catch { /* Storage disabled */ }
+}
+visit();
+for (const link of document.querySelectorAll('a[href^="https://github.com/"]')) {
+  link.addEventListener('click', () => count(link.href.includes('/releases/') ? 'downloads' : 'github'));
+}
+document.querySelector('#example').addEventListener('click', () => count('demo'), {once:true});

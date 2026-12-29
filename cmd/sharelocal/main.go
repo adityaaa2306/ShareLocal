@@ -50,6 +50,7 @@ Omit the port to detect a local server. Scan the QR code or share the copied URL
   --password     Require user sharelocal and a generated password (or SHARELOCAL_PASSWORD)
   --expires 30m  Disconnect after a positive duration, starting when the link is ready
   --no-copy      Leave the clipboard unchanged
+Anonymous usage counts: set SHARELOCAL_NO_ANALYTICS=1 to disable.
 Press Ctrl+C to stop sharing.`)
 		}
 		return o, err
@@ -128,6 +129,7 @@ func main() {
 	}
 }
 func run(o options) error {
+	go recordUsage("launch", report)
 	port := o.port
 	terminal := interactive(os.Stderr)
 	if port == 0 {
@@ -182,6 +184,10 @@ func run(o options) error {
 	var timer *time.Timer
 	ready := func(link string) {
 		s.SetLink(link)
+		go recordUsage("ready", report)
+		if o.review {
+			go recordUsage("review", report)
+		}
 		if o.lifetime > 0 {
 			timer = time.AfterFunc(o.lifetime, func() { cancel(); fmt.Fprintln(os.Stderr, "Link expired") })
 			fmt.Fprintln(os.Stderr, "Expires in", o.lifetime)
