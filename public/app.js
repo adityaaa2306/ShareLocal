@@ -1,27 +1,15 @@
-const sheet = document.querySelector('dialog');
+const commands = document.querySelector('.session code');
 const toast = document.querySelector('.toast');
-const install = document.querySelector('#copy-install');
-document.querySelector('#install').onclick = () => sheet.showModal();
-document.querySelector('.close').onclick = () => sheet.close();
-sheet.onclick = event => {
-  if (event.target !== sheet) return;
-  const {left, right, top, bottom} = sheet.getBoundingClientRect();
-  if (event.clientX < left || event.clientX > right ||
-      event.clientY < top || event.clientY > bottom) sheet.close();
-};
+let timer;
 
-async function copy(command, status, reset) {
+document.querySelector('#copy').onclick = async () => {
   try {
-    await navigator.clipboard.writeText(command.textContent);
-    status.textContent = 'Copied!';
+    await navigator.clipboard.writeText(commands.textContent);
+    toast.textContent = 'Commands copied';
   } catch {
-    window.getSelection().selectAllChildren(command);
-    status.textContent = 'Selected — press ⌘C';
+    window.getSelection().selectAllChildren(commands);
+    toast.textContent = 'Select Copy to copy the commands';
   }
-  clearTimeout(status.timer);
-  status.timer = setTimeout(() => {
-    status.textContent = reset;
-  }, 2200);
-}
-document.querySelector('#copy').onclick = () => copy(document.querySelector('#demo'), toast, '');
-install.onclick = () => copy(document.querySelector('#brew'), install, 'Copy install command');
+  clearTimeout(timer);
+  timer = setTimeout(() => { toast.textContent = ''; }, 2200);
+};
