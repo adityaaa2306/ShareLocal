@@ -2,8 +2,8 @@ class Sharelocal < Formula
   desc "Share a local HTTP development server over HTTPS"
   homepage "https://github.com/adityaaa2306/ShareLocal"
   url "https://github.com/adityaaa2306/ShareLocal.git",
-      revision: "b026c373d39f4c2ed8a1e770b266312f4bab5eae"
-  version "0.2.0"
+      revision: "085d2f013ab5d2c90289f895de6ca50c018f630b"
+  version "0.3.0"
 
   depends_on "go" => :build
   depends_on "cloudflared"

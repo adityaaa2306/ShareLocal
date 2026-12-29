@@ -88,6 +88,19 @@ code {
 .command {position:relative;padding-left:1.6em;overflow-wrap:anywhere}
 .command::before {content:"❯";position:absolute;left:0;color:#79c8ff;user-select:none}
 .url {color:#b6d9ff}
+.qr-note {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:0;
+  padding:16px 30px;
+  border-top:1px solid #ffffff18;
+  color:#d6d9e8;
+  font-size:15px;
+  line-height:1.45;
+  letter-spacing:-.02em;
+}
+.qr-note svg {flex:none;color:#87c9ff}
 .toast:not(:empty) {position:absolute;right:4px;top:-36px;background:#161a32;color:white;padding:6px 12px;border-radius:10px;font-size:13px}
 @media(max-width:690px){
   header{width:89%;padding-top:18px}
@@ -100,6 +113,7 @@ code {
   .intro {font-size:clamp(14px,4.2vw,17px)}
   .command {padding-left:1.2em}
   .url {display:block}
+  .qr-note {padding:14px 5%;font-size:13px}
   .lights {width:10px;height:10px;box-shadow:16px 0 #ffbf40,32px 0 #2bcb54}
   .bar {font-size:13px;height:45px}
   body {background-size:160% 56%,cover,cover}
@@ -115,6 +129,6 @@ code {
   h1 {font-size:clamp(46px,min(7.1vw,10.7vh),86px)}
 }
 @media(max-width:690px) and (max-height:695px) {
-  main {padding:6vh 16px 7vh}
+  main {padding:5vh 16px 4vh}
   .terminal {margin-top:5vh}
 }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f5faff">
   <title>ShareLocal — Share your localhost instantly</title>
-  <meta name="description" content="Share a local website with one command. Get a public HTTPS link, show changes live, and press Ctrl+C to disconnect.">
+  <meta name="description" content="Share a local website with one command. Share the HTTPS link or scan the terminal QR code to open your site on a phone.">
   <link rel="icon" href="/icon.svg">
   <link rel="stylesheet" href="/style.css">
   <script defer src="/app.js"></script>
@@ -32,6 +32,15 @@
       <pre class="session"><code><span class="command">brew tap adityaaa2306/sharelocal <span class="url">https://github.com/<wbr>adityaaa2306/<wbr>ShareLocal.git</span></span>
 <span class="command">brew install sharelocal</span>
 <span class="command">sharelocal 3000</span></code></pre>
+      <p class="qr-note">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+          <rect x="2" y="2" width="7" height="7" rx="1"/>
+          <rect x="15" y="2" width="7" height="7" rx="1"/>
+          <rect x="2" y="15" width="7" height="7" rx="1"/>
+          <path d="M14 13v4h4v-4m4 0v5m-8 2v3m4-3v2h5"/>
+        </svg>
+        Scan the QR code in your terminal to open the site on your phone.
+      </p>
       <span class="toast" role="status"></span>
     </section>
   </main>
