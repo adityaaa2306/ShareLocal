@@ -6,7 +6,7 @@ for (const button of document.querySelectorAll("[data-copy]")) {
     const commands = document.getElementById(button.dataset.copy);
     try {
       await navigator.clipboard.writeText(commands.textContent);
-      toast.textContent = button.dataset.copy === "install" ? "Installation commands copied" : "Run command copied";
+      toast.textContent = button.dataset.copy === 'install' ? 'Installation commands copied' : 'Command copied';
     } catch {
       window.getSelection().selectAllChildren(commands);
       toast.textContent = 'Select Copy to copy the commands';

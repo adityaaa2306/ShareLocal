@@ -3,8 +3,8 @@ class Sharelocal < Formula
   homepage "https://github.com/adityaaa2306/ShareLocal"
   license "MIT"
   url "https://github.com/adityaaa2306/ShareLocal.git",
-      revision: "085d2f013ab5d2c90289f895de6ca50c018f630b"
-  version "0.3.0"
+      revision: "06da1382735704b2c678272724e399291dca794f"
+  version "0.4.0"
 
   depends_on "go" => :build
   depends_on "cloudflared"
