@@ -2,7 +2,7 @@
 
 **Share your localhost with anyone, instantly.**
 
-Run `sharelocal 3000` while your HTTP development server is running. Send the HTTPS link to someone, keep working, then press **Ctrl+C** to close the tunnel. Visitors need only a browser.
+Run `sharelocal 3000` while your HTTP development server is running. Share the HTTPS link or scan the terminal QR code with your phone. Keep working, then press **Ctrl+C** to close the tunnel. Visitors need only a browser.
 
 ## Install the preview
 
@@ -18,6 +18,8 @@ With your app running in another terminal:
 ```sh
 sharelocal 3000
 ```
+
+The QR code is generated locally from the live HTTPS link. It appears automatically in an interactive terminal and expires with the tunnel. Anyone who scans it can access the shared app. Redirecting stderr hides the code, and stdout contains only the URL.
 
 You can also run `sharelocal` without a port. It checks ports 3000, 3001, 5173, 5174, 8000, 8080, 4200 and 5000 on both IPv4 and IPv6 loopback. One active port is selected automatically. If several are active, choose one with `sharelocal <port>`. An explicit port skips discovery.
 
