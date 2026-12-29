@@ -6,7 +6,6 @@ import (
 	"net"
 	"os"
 	"os/signal"
-	"strconv"
 	"strings"
 	"syscall"
 
@@ -14,17 +13,23 @@ import (
 )
 
 func main() {
-	if len(os.Args) != 2 || os.Args[1] == "--help" || os.Args[1] == "-h" {
-		fmt.Println("Usage: sharelocal <port>\nShare a local HTTP app over public HTTPS. Press Ctrl+C to stop.")
-		if len(os.Args) != 2 {
-			os.Exit(2)
-		}
+	args := os.Args[1:]
+	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
+		fmt.Println(usage)
+		fmt.Println("Omit the port to detect a local dev server. Press Ctrl+C to stop sharing.")
 		return
 	}
-	port, err := strconv.Atoi(os.Args[1])
-	if err != nil || port < 1 || port > 65535 {
-		fmt.Fprintln(os.Stderr, "Expected a port between 1 and 65535")
+	port, err := parsePort(args)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
+	}
+	if port == 0 {
+		port, err = selectPort(detectPorts(devPorts, net.DialTimeout), os.Stderr)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "sharelocal:", err)
+			os.Exit(1)
+		}
 	}
 	relay := os.Getenv("SHARELOCAL_RELAY")
 	if relay != "" && !strings.Contains(relay, ":") {

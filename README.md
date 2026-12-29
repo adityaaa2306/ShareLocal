@@ -19,6 +19,8 @@ With your app running in another terminal:
 sharelocal 3000
 ```
 
+You can also run `sharelocal` without a port. It checks ports 3000, 3001, 5173, 5174, 8000, 8080, 4200 and 5000 on both IPv4 and IPv6 loopback. One active port is selected automatically. If several are active, choose one with `sharelocal <port>`. An explicit port skips discovery.
+
 The preview uses [Cloudflare Quick Tunnels](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/) via the bundled Homebrew dependency `cloudflared`. Expect a random **https://….trycloudflare.com** link. Cloudflare processes the traffic. No Cloudflare account is required. Quick Tunnels have service limits, including no server-sent events. If startup fails, try `SHARELOCAL_DEBUG=1 sharelocal 3000` and check for conflicting cloudflared configuration.
 
 **Managed hosting is pending.** The native relay is included here. Use [the operator guide](deploy/README.md) for a domain you control. Once provisioned, set `SHARELOCAL_RELAY` to the trusted relay hostname in your shell profile. For example, with a relay at `relay.example.org`:
