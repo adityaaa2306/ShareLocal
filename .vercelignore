@@ -1,0 +1,9 @@
+# Only the static website belongs on Vercel.
+cmd/
+internal/
+deploy/
+Formula/
+go.mod
+.env*
+*.key
+*.pem
