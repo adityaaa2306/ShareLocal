@@ -25,7 +25,7 @@ func Probe(ctx context.Context, port int) (string, error) {
 		tr := &http.Transport{DisableKeepAlives: true}
 		probe, cancel := context.WithTimeout(ctx, 4*time.Second)
 		req, _ := http.NewRequestWithContext(probe, "HEAD", "http://"+addr+"/", nil)
-		req.Host = "localhost:"+strconv.Itoa(port)
+		req.Host = "localhost:" + strconv.Itoa(port)
 		resp, err := tr.RoundTrip(req)
 		if err == nil {
 			resp.Body.Close()
@@ -43,6 +43,19 @@ func (cli Client) Share(ctx context.Context, port int, ready func(string)) error
 	if err != nil {
 		return err
 	}
+	return cli.share(ctx, port, addr, ready)
+}
+
+// ShareProxy connects the tunnel to a local session proxy while preserving
+// the application's original port for Host and Origin rewriting at the relay.
+func (cli Client) ShareProxy(ctx context.Context, port int, proxy *net.TCPAddr, ready func(string)) error {
+	if proxy == nil || !proxy.IP.IsLoopback() {
+		return errors.New("expected a loopback proxy")
+	}
+	return cli.share(ctx, port, proxy.String(), ready)
+}
+
+func (cli Client) share(ctx context.Context, port int, addr string, ready func(string)) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	c, err := cli.connect(ctx, controlPath+"?port="+strconv.Itoa(port), "")
@@ -65,7 +78,7 @@ func (cli Client) Share(ctx context.Context, port int, ready func(string)) error
 	ready(link.String())
 	slots := make(chan struct{}, 64)
 	for {
-		c.SetReadDeadline(time.Now().Add(3*heartbeat))
+		c.SetReadDeadline(time.Now().Add(3 * heartbeat))
 		if !scanner.Scan() {
 			return errors.New("relay disconnected")
 		}
@@ -99,7 +112,7 @@ func (cli Client) bridge(ctx context.Context, addr, ticket string) {
 		return
 	}
 	defer remote.Close()
-	d := net.Dialer{Timeout: 5*time.Second}
+	d := net.Dialer{Timeout: 5 * time.Second}
 	local, err := d.DialContext(ctx, "tcp", addr)
 	if err != nil {
 		return

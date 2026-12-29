@@ -14,9 +14,16 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/adityaaa2306/ShareLocal/internal/session"
 )
 
 func TestShare(t *testing.T) {
+	t.Run("direct", func(t *testing.T) { testShare(t, false) })
+	t.Run("review and inspect", func(t *testing.T) { testShare(t, true) })
+}
+
+func testShare(t *testing.T, withProxy bool) {
 	var version atomic.Int32
 	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/ws" {
@@ -60,9 +67,18 @@ func TestShare(t *testing.T) {
 	}
 	ready := make(chan string, 1)
 	done := make(chan error, 1)
-	go func() {
-		done <- cli.Share(ctx, port, func(link string) { ready <- link })
-	}()
+	if withProxy {
+		proxy := session.New(app.Listener.Addr().String(), port, session.Options{Review: true, Inspect: true})
+		addr, _, err := proxy.Start(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		go func() {
+			done <- cli.ShareProxy(ctx, port, addr, func(link string) { proxy.SetLink(link); ready <- link })
+		}()
+	} else {
+		go func() { done <- cli.Share(ctx, port, func(link string) { ready <- link }) }()
+	}
 	var host string
 	select {
 	case link := <-ready:
@@ -72,11 +88,11 @@ func TestShare(t *testing.T) {
 		}
 	case err := <-done:
 		t.Fatal(err)
-	case <-time.After(10*time.Second):
+	case <-time.After(10 * time.Second):
 		t.Fatal("no link")
 	}
 	visitor := edge.Client()
-	visitor.Timeout = 5*time.Second
+	visitor.Timeout = 5 * time.Second
 	visit := func() (int, string) {
 		req, _ := http.NewRequest("POST", edge.URL+"/demo?x=1", strings.NewReader("hello"))
 		req.Host = host
@@ -105,7 +121,7 @@ func TestShare(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer ws.Close()
-	ws.SetDeadline(time.Now().Add(5*time.Second))
+	ws.SetDeadline(time.Now().Add(5 * time.Second))
 	fmt.Fprintf(ws, "GET /ws HTTP/1.1\r\nHost: %s\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n", host)
 	br := bufio.NewReader(ws)
 	resp, err := http.ReadResponse(br, nil)
@@ -120,10 +136,10 @@ func TestShare(t *testing.T) {
 	cancel()
 	select {
 	case <-done:
-	case <-time.After(3*time.Second):
+	case <-time.After(3 * time.Second):
 		t.Fatal("client did not disconnect")
 	}
-	deadline := time.Now().Add(3*time.Second)
+	deadline := time.Now().Add(3 * time.Second)
 	for {
 		if code, _ := visit(); code == 404 {
 			break
@@ -131,7 +147,7 @@ func TestShare(t *testing.T) {
 		if time.Now().After(deadline) {
 			t.Fatal("stale link remained live")
 		}
-		time.Sleep(10*time.Millisecond)
+		time.Sleep(10 * time.Millisecond)
 	}
 }
 

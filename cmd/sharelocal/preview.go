@@ -9,19 +9,23 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
-
-	"github.com/adityaaa2306/ShareLocal/internal/tunnel"
 )
 
-var quickURL = regexp.MustCompile("https://[a-z0-9-]+[.]trycloudflare[.]com")
+// Match a complete URL in cloudflared's success banner. Error messages can
+// contain the provisioning API URL, which must never be advertised as a tunnel.
+var quickURL = regexp.MustCompile(`(?:^|[|\s])(https://[a-z0-9-]+[.]trycloudflare[.]com)(?:[|\s]|$)`)
+
+func previewLink(line string) string {
+	m := quickURL.FindStringSubmatch(line)
+	if len(m) < 2 || m[1] == "https://api.trycloudflare.com" {
+		return ""
+	}
+	return m[1]
+}
 
 // During preview, use a temporary public hostname without relying on an
 // unprovisioned ShareLocal domain. Never fall back from a configured relay.
-func preview(ctx context.Context, port int, ready func(string)) error {
-	addr, err := tunnel.Probe(ctx, port)
-	if err != nil {
-		return err
-	}
+func preview(ctx context.Context, port int, addr string, ready func(string)) error {
 	path, err := exec.LookPath("cloudflared")
 	if err != nil {
 		return errors.New("preview requires cloudflared (brew install cloudflared) or set SHARELOCAL_RELAY")
@@ -44,7 +48,7 @@ func preview(ctx context.Context, port int, ready func(string)) error {
 	for scan.Scan() {
 		line := scan.Text()
 		if !shown {
-			if link := quickURL.FindString(line); link != "" {
+			if link := previewLink(line); link != "" {
 				shown = true
 				ready(link)
 			}

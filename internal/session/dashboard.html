@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShareLocal · Session</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f2f6fd;color:#122542;font:15px/1.5 system-ui;margin:0 auto;padding:4vw;max-width:1160px}
+header,section div{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{letter-spacing:-1.5px;font-size:32px}h2{font-size:19px;letter-spacing:-.5px}
+#visitors{background:#d7eaff;color:#084fa9;font-weight:600;padding:8px 15px;border-radius:24px}
+section{border-radius:20px;margin:16px 0;padding:8px 22px 20px;background:white;box-shadow:0 8px 30px #2843750b;overflow:auto}
+article,td{padding:14px 0;border-top:1px solid #dde6f3}
+p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0}
+table{border-collapse:collapse;width:100%;font:14px/1.6 monospace;text-align:left}
+td,th{padding:9px 14px 9px 0}td:nth-child(3){min-width:120px;overflow-wrap:anywhere}
+small,th,footer{font:14px system-ui;color:#4b6080}button{padding:8px 18px;border:0;background:#e8f1ff;color:#0a57ad;font-weight:bold;cursor:pointer;border-radius:30px}
+</style>
+<header><h1>ShareLocal</h1><span id="visitors">Connecting…</span></header>
+<section><div><h2>Review notes</h2><small>Page · target · viewport · click position</small></div><main id="notes"></main></section>
+<section><div><h2>Recent requests</h2><button id="pause">Pause</button></div>
+<table><thead><tr><th>Time</th><th>Method</th><th>Path</th><th>Status</th><th>Duration</th></tr></thead><tbody></tbody></table>
+<p id="empty">Run with --inspect to see requests as they complete.</p></section>
+<footer>Local only · Last 100 items per list · Active visitors are browser sessions seen in the last minute.</footer>
+<script>
+const $=s=>document.querySelector(s);
+function add(parent,tag,text){
+ const el=document.createElement(tag);
+ if(text!==undefined)el.textContent=text;
+ parent.append(el);
+ return el;
+}
+let paused=false;
+$('#pause').onclick=()=>{paused=!paused;$('#pause').textContent=paused?'Resume':'Pause'};
+async function poll(){
+ try{
+  const response=await fetch('data',{cache:'no-store'});
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  $('#visitors').textContent=data.Visitors+' active '+(data.Visitors===1?'visitor':'visitors');
+  const notes=$('#notes');
+  notes.replaceChildren();
+  if(!data.Notes?.length) add(notes,'p','No feedback yet. Share with --review to collect comments.');
+  for(const n of (data.Notes||[]).reverse()){
+   const article=add(notes,'article');
+   add(article,'small',n.Path+' · '+n.Element+' · '+n.Width+' × '+n.Height+' · ('+n.X+', '+n.Y+')');
+   add(article,'p',n.Text);
+  }
+  if(paused)return;
+  const list=$('tbody');
+  list.replaceChildren();
+  $('#empty').hidden=!!data.Requests?.length;
+  for(const r of (data.Requests||[]).reverse()){
+   const tr=add(list,'tr');
+   for(const v of [new Date(r.Time).toLocaleTimeString(),r.Method,r.Path,r.Status,r.Millis+' ms'])add(tr,'td',v);
+  }
+ } catch {$('#visitors').textContent='Disconnected';return}
+ finally{if($('#visitors').textContent!=='Disconnected')setTimeout(poll,1200)}
+}
+poll();
+</script>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "sharelocal",
+  "displayName": "ShareLocal",
+  "publisher": "adityaaa2306",
+  "description": "Share a local site, collect visual feedback and inspect requests from VS Code.",
+  "version": "0.4.0",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "repository": {"type":"git","url":"https://github.com/adityaaa2306/ShareLocal.git","directory":"vscode"},
+  "main": "./extension.js",
+  "files": ["extension.js", "README.md", "LICENSE"],
+  "capabilities": {"untrustedWorkspaces":{"supported":false}},
+  "contributes": {
+    "commands": [
+      { "command": "sharelocal.share", "title": "ShareLocal: Share Local App" },
+      { "command": "sharelocal.review", "title": "ShareLocal: Start Review" },
+      { "command": "sharelocal.inspect", "title": "ShareLocal: Share with Request Inspector" },
+      { "command": "sharelocal.stop", "title": "ShareLocal: Stop Sharing" }
+    ]
+  }
+}
