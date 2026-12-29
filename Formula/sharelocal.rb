@@ -1,6 +1,7 @@
 class Sharelocal < Formula
   desc "Share a local HTTP development server over HTTPS"
   homepage "https://github.com/adityaaa2306/ShareLocal"
+  license "MIT"
   url "https://github.com/adityaaa2306/ShareLocal.git",
       revision: "085d2f013ab5d2c90289f895de6ca50c018f630b"
   version "0.3.0"
