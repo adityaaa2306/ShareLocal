@@ -1,6 +1,8 @@
 # ShareLocal
 
-Share your localhost over HTTPS with one command. Automatic port detection, account-free previews and a self-hostable Go relay.
+**Your localhost. On anyone’s screen. One command.**
+
+Share an HTTPS preview, scan a QR code on your phone or let a teammate click a page element and send feedback.
 
 ![Illustrated demo of sharelocal 3000, a QR code, a browser reflecting a local edit and Ctrl+C closing the link](docs/demo.gif)
 
@@ -19,26 +21,52 @@ The formula installs `cloudflared` for Quick Tunnels. If you prefer a standalone
 
 ## Run to share
 
-Start your local HTTP app, then open another terminal and run the following command with your port.
+Start your local HTTP app. In another terminal, run
 
 ```sh
-sharelocal 3000
+sharelocal
 ```
 
-Send the public HTTPS link or scan the QR code with your phone. Visitors just need a browser. Refresh to see edits or use your framework's live reload. Press **Ctrl+C** to disconnect.
+ShareLocal checks ports 3000, 3001, 5173, 5174, 8000, 8080, 4200 and 5000 on IPv4 and IPv6 loopback. One active port is selected automatically. If several are open, choose a number or port in the terminal. In scripts, multiple matches cause a nonzero exit. Use `sharelocal 3000` to skip discovery.
 
-Run `sharelocal` without arguments to check ports 3000, 3001, 5173, 5174, 8000, 8080, 4200 and 5000 on both IPv4 and IPv6 loopback. A single active port is selected automatically. If several respond, choose one with `sharelocal <port>`. An explicit port skips discovery.
+The terminal shows a QR code and copies the URL using an available clipboard helper such as pbcopy, wl-copy, xclip or xsel. Use `--no-copy` to leave the clipboard unchanged. Only the URL goes to stdout. Redirecting stderr hides the QR code. Press **Ctrl+C** to stop.
 
-The QR code is generated locally and appears when stderr is an interactive terminal. The URL alone goes to stdout.
+## Review an unfinished site
+
+```sh
+sharelocal --review
+```
+
+Send your teammate the public URL. They select **Leave feedback**, click an element, type a comment and send it. The terminal and local dashboard show the page path, element tag and optional ID, viewport size and click coordinates. For example, a reviewer can flag a button on `/cart` at 390 × 844 without having to explain which screen they used.
+
+| Command | What it does |
+| --- | --- |
+| `sharelocal --review --inspect` | Collect notes and see completed requests, paths, HTTP status and duration in the local dashboard. |
+| `sharelocal --password --expires 30m` | Require HTTP Basic authentication, then close the tunnel 30 minutes after the link is issued. |
+| `sharelocal --review --password --expires 1h 5173` | Run a protected review on a specific port for one hour. |
+
+Use username `sharelocal` and send the generated password separately. For unattended use, supply at least 12 characters in `SHARELOCAL_PASSWORD` together with `--password`. This mode consumes the Authorization header, so avoid it if your app needs that header.
+
+- **Visitors** count browser sessions active in the last 60 seconds, using a temporary cookie on page visits. Visible review pages refresh the count every 20 seconds. This is an estimate, not a count of unique people.
+- **Privacy**. The local-only dashboard keeps up to 100 notes and 100 requests in memory. The inspector omits query strings, headers and bodies. Paths, IDs and comments can still contain sensitive data. Closing the session clears the dashboard. Terminal output may remain in scrollback.
+- **Compatibility**. Review mode injects a same-origin script into uncompressed HTML pages up to 8 MiB. Strict content security policies may block it. Review mode reserves `/.sharelocal/` and preserves the app's security policy.
+- **VS Code**. Install the [VSIX from the latest release](https://github.com/adityaaa2306/ShareLocal/releases/latest) alongside the CLI, then choose **ShareLocal: Start Review** in the Command Palette. [Extension guide](vscode/README.md).
 
 ## How it compares
 
-| Tool | Example command | Setup for a temporary link |
-| --- | --- | --- |
-| ShareLocal | `sharelocal` | No account. Detects a single common dev port and shows a QR code. |
-| [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) | `cloudflared tunnel --url http://localhost:3000` | No account. Pass the local URL directly to cloudflared. |
-| [ngrok](https://ngrok.com/docs/getting-started/) | `ngrok http 3000` | Configure the agent with an account authtoken. |
-| [LocalTunnel](https://github.com/localtunnel/localtunnel#readme) | `npx localtunnel --port 3000` | Use Node.js and npx to specify a port. |
+| Feature | ShareLocal | [ngrok Free](https://ngrok.com/docs/pricing-limits/free-plan-limits/) | [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) | [LocalToLink](https://localtolink.com/docs/) |
+| --- | --- | --- | --- | --- |
+| Account-free preview | Yes | No | Yes | Yes |
+| Automatic port detection | Yes | — | — | Yes |
+| HTTPS tunnel | Yes | Yes | Yes | Yes |
+| Persistent free address | No | Yes | No | — |
+| Terminal QR code | Yes | — | — | Yes |
+| Self-hostable relay included | Yes | — | — | — |
+| Request inspection | Metadata | Yes | — | — |
+| Request replay | No | Yes | — | — |
+| Click-to-comment reviews | Yes | — | — | — |
+
+A dash means the reviewed documentation did not establish that capability. To create a Quick Tunnel directly, run `cloudflared tunnel --url http://localhost:3000`.
 
 ShareLocal uses Cloudflare Quick Tunnels by default. Expect a random `*.trycloudflare.com` URL. Cloudflare handles the traffic. These previews have service limits, including no server-sent events.
 
@@ -57,7 +85,7 @@ For your own domain, follow the [relay guide](deploy/README.md) and set `SHARELO
 
 ## Before sharing
 
-**Anyone with the link or QR code can reach the entire port**, including APIs, debug panels and state-changing routes. Use test data and application authentication. Never expose admin tools or secrets. HTTPS ends at the tunnel operator, so use a trusted provider.
+**Anyone with an unprotected link or QR code can reach the entire port**, including APIs, debug panels and state-changing routes. Use test data and application authentication. Never expose admin tools or secrets. HTTPS ends at the tunnel operator, so use a trusted provider.
 
 Use relative paths and same-origin WebSockets. A hardcoded localhost URL points to the visitor's computer. Network outages can take time to detect.
 
